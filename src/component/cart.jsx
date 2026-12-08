@@ -15,6 +15,7 @@ import imgCat3 from "../assets/img/category3.png"
 import imgCat4 from "../assets/img/category4.png"
 
 import { Checkbox, Button, Modal } from 'antd';
+import { ShoppingCartOutlined } from '@ant-design/icons';
 import { useEffect } from "react"
 const { confirm } = Modal;
 const CheckboxGroup = Checkbox.Group;
@@ -24,16 +25,23 @@ const CheckboxGroup = Checkbox.Group;
 function Cart() {
     const { t } = useTranslation();
 
-    useEffect(() => {
-        getCart().then((result) => {
-            console.log(result.data)
-            setCart(result.data)
-        })
-
-    }, [])
-
-
     const [cart, setCart] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        getCart()
+            .then((result) => {
+                console.log(result.data)
+                setCart(result.data || [])
+            })
+            .catch((error) => {
+                console.error("Gagal mengambil cart:", error);
+                setCart([]);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
+    }, [])
 
 
     const navigate = useNavigate()
@@ -126,7 +134,7 @@ function Cart() {
         setCheckedList(cart.map(item => item.id));
     }, [cart]);
 
-    const checkAll = cart.length === checkedList.length;
+    const checkAll = cart.length > 0 && cart.length === checkedList.length;
     const indeterminate = checkedList.length > 0 && checkedList.length < cart.length;
     function onChange(id) {
         setCheckedList(prev =>
@@ -168,37 +176,57 @@ function Cart() {
                     <div>{t("cart.title")}</div>
                 </div>
                 <div className="content-cart">
-                    {cart.map((item) => (
-                        <div key={item.id} className="cart-item">
-                            <Checkbox
-                                checked={checkedList.includes(item.id)}
-                                onChange={() => onChange(item.id)}
-                            />
-                            <img src={imgCat1} alt={item.product.name} width={80} />
-                            {/* <img src={item.product.img} alt={item.product.name} width={80} /> */}
-                            <div className="cart-desc">
-                                <h3>{item.product.name}</h3>
-                                <p>Rp. {item.product.price}</p>
+                    {!loading && cart.length === 0 ? (
+                        <div className="cart-empty">
+                            <div className="cart-empty-icon-wrap">
+                                <ShoppingCartOutlined className="cart-empty-icon" />
                             </div>
-                            <div className="qty-control">
-                                <button className="qty-btn" onClick={() => kurang(item.id)}>
-                                    −
-                                </button>
-                                <span className="qty-value">{item.quantity}</span>
-                                <button className="qty-btn" onClick={() => tambah(item.id)}>
-                                    +
-                                </button>
+                            <p className="cart-empty-text">keranjang masih kosong ayo belanja</p>
+                            <div className="footer-bar">
+                                <div className="checkout-section">
+                                    <Checkbox className="check-all" indeterminate={indeterminate} onChange={onCheckAllChange} checked={checkAll}>{t("cart.checkAll")}</Checkbox>
+                                    <div className="total-price">Rp. {getTotalCart().toLocaleString("id-ID")}</div>
+                                </div>
+                                <Button className="btn-payment" onClick={goPayment}>{t("cart.payment")}</Button>
                             </div>
                         </div>
-                    ))}
+
+
+                    ) : (
+                        cart.map((item) => (
+                            <div key={item.id} className="cart-item">
+                                <Checkbox
+                                    checked={checkedList.includes(item.id)}
+                                    onChange={() => onChange(item.id)}
+                                />
+                                <img src={imgCat1} alt={item.product.name} width={80} />
+                                {/* <img src={item.product.img} alt={item.product.name} width={80} /> */}
+                                <div className="cart-desc">
+                                    <h3>{item.product.name}</h3>
+                                    <p>Rp. {item.product.price}</p>
+                                </div>
+                                <div className="qty-control">
+                                    <button className="qty-btn" onClick={() => kurang(item.id)}>
+                                        −
+                                    </button>
+                                    <span className="qty-value">{item.quantity}</span>
+                                    <button className="qty-btn" onClick={() => tambah(item.id)}>
+                                        +
+                                    </button>
+                                </div>
+                            </div>
+                        ))
+                    )}
                 </div>
-                <div className="footer-bar">
-                    <div className="checkout-section">
-                        <Checkbox className="check-all" indeterminate={indeterminate} onChange={onCheckAllChange} checked={checkAll}>{t("cart.checkAll")}</Checkbox>
-                        <div className="total-price">Rp. {getTotalCart().toLocaleString("id-ID")}</div>
+                {cart.length > 0 && (
+                    <div className="footer-bar">
+                        <div className="checkout-section">
+                            <Checkbox className="check-all" indeterminate={indeterminate} onChange={onCheckAllChange} checked={checkAll}>{t("cart.checkAll")}</Checkbox>
+                            <div className="total-price">Rp. {getTotalCart().toLocaleString("id-ID")}</div>
+                        </div>
+                        <Button className="btn-payment" onClick={goPayment}>{t("cart.payment")}</Button>
                     </div>
-                    <Button className="btn-payment" onClick={goPayment}>{t("cart.payment")}</Button>
-                </div>
+                )}
 
             </div>
         </>

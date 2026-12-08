@@ -101,13 +101,14 @@
 }
 
 .menu-sider:hover {
-  background: #f8f8f8;
+  background: #dbdbdb;
 }
 
 /* Active */
 
 .menu-sider-active {
   border-left: 4px solid var(--primary-color);
+  background: #efefef;
   padding-left: 18px;
 }
 

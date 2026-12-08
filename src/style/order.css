@@ -1,7 +1,11 @@
-/* =========================
-   Order Component Styles
-========================= */
+/* ==========================================================================
+   B-MART - PESANAN SAYA (ORDER COMPONENT STYLES)
+   Mengikuti Style & Dropdown Barokah POS
+   ========================================================================== */
 
+/* =========================
+   Tabs Navigation
+========================= */
 .tabs {
   display: flex;
   justify-content: space-between;
@@ -26,13 +30,13 @@
 }
 
 .tab:hover {
-  color: var(--primary-color);
+  color: var(--primary-color, #2E7D32);
 }
 
 .tab.active {
-  color: var(--primary-color);
+  color: var(--primary-color, #2E7D32);
   font-weight: 600;
-  border-bottom: 2px solid var(--primary-color);
+  border-bottom: 2px solid var(--primary-color, #2E7D32);
 }
 
 .tab-badge {
@@ -55,69 +59,300 @@
   color: #ffffff;
 }
 
-.order-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+/* =========================
+   Ant Design Collapse Customization
+   (Mirrors Barokah POS)
+========================= */
+.pos-order-collapse {
+  background: transparent !important;
+  border: none !important;
 }
 
-.icon-box {
-  width: 40px;
-  height: 40px;
-  background: #eee;
+.pos-order-collapse .ant-collapse-item {
+  background: #ffffff;
+  border-radius: 12px !important;
+  margin-bottom: 14px;
+  border: 1px solid #e5e7eb !important;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+}
+
+.pos-order-collapse .ant-collapse-item:hover {
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.12);
+  border-color: #c8e6c9 !important;
+}
+
+.pos-order-collapse .ant-collapse-header {
+  padding: 14px 18px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.pos-order-collapse .ant-collapse-content {
+  border-top: 1px solid #f0f0f0 !important;
+  background: #fafafa;
+}
+
+.pos-order-collapse .ant-collapse-content-box {
+  padding: 16px 20px !important;
+}
+
+/* =========================
+   Order Header Styling
+========================= */
+.pos-order-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 16px;
+  padding-right: 12px;
+}
+
+.pos-order-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pos-icon-box {
+  width: 44px;
+  height: 44px;
+  background: #eef7ee;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
-.status {
-  font-weight: 600;
+.pos-icon-box img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
 
-.invoice {
-  font-size: 13px;
-  color: #444;
+.pos-order-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.date {
+.pos-order-header-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pos-order-invoice {
+  font-size: 15px;
+  font-weight: 700;
+  color: #222;
+}
+
+.pos-order-date {
   font-size: 12px;
   color: #888;
-}
-
-.order-body {
-  border-top: 1px solid #eee;
-  padding-top: 10px;
-}
-
-.item-row {
   display: flex;
-  justify-content: space-between;
-  padding: 6px 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.pos-order-header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.pos-order-summary-chip {
+  text-align: right;
+}
+
+.pos-order-item-count {
+  font-size: 12px;
+  color: #666;
+}
+
+.pos-order-total-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary-color, #2E7D32);
+}
+
+/* =========================
+   Status Badges
+========================= */
+.pos-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pos-status-on-process {
+  background: #fff3e0;
+  color: #e65100;
+  border: 1px solid #ffe0b2;
+}
+
+.pos-status-need-pickup {
+  background: #e3f2fd;
+  color: #1565c0;
+  border: 1px solid #bbdefb;
+}
+
+.pos-status-done {
+  background: #e8f5e9;
+  color: #2e7d32;
+  border: 1px solid #c8e6c9;
+}
+
+/* =========================
+   Order Details Inside Collapse (Body)
+========================= */
+.pos-order-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pos-items-table {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.pos-items-table-header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  padding: 8px 12px;
+  background: #ededed;
+  font-size: 12px;
+  font-weight: 700;
+  color: #555;
+  text-transform: uppercase;
+}
+
+.pos-item-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee;
+  align-items: center;
   font-size: 13px;
   color: #333;
 }
 
-.ant-collapse-item {
-  background: #fff;
-  border-radius: 12px !important;
-  margin-bottom: 12px;
-  overflow: hidden;
-  box-shadow:
-    -1px 2px 8px rgba(35, 95, 40, 0.35),
-    0 1px 3px rgba(35, 95, 40, 0.2);
+.pos-item-row:last-child {
+  border-bottom: none;
 }
 
-.ant-collapse-header {
-  padding: 16px !important;
-  display: flex !important;
-  align-items: center !important;
+.pos-item-product {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
 }
 
-.ant-collapse-expand-icon {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+.pos-item-img {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #f0f0f0;
+  border: 1px solid #e0e0e0;
+  flex-shrink: 0;
+}
+
+.pos-item-price,
+.pos-item-qty,
+.pos-item-subtotal {
+  font-size: 13px;
+}
+
+.pos-item-qty {
+  font-weight: 600;
+}
+
+.pos-item-subtotal {
+  font-weight: 600;
+  color: #222;
+}
+
+/* =========================
+   Order Total Bar
+========================= */
+.pos-order-detail {
+  display: flex;
+  justify-content: space-between;
+}
+
+.pos-order-details {
+  align-items: center;
+  padding: 12px 14px;
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px dashed #d1d5db;
+  font-size: 14px;
+}
+
+.pos-total-amount {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--primary-color, #2E7D32);
+}
+
+/* =========================
+   Customer Status Guidance Box
+========================= */
+.pos-cashier-action-box {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pos-action-guide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #4b5563;
+  flex: 1;
+  min-width: 240px;
+}
+
+.pos-action-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.pos-action-buttons .pos-status-badge {
+  margin-left: 0;
+}
+
+/* =========================
+   Empty State Container
+========================= */
+.pos-empty-container {
+  background: #ffffff;
+  padding: 40px 20px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  text-align: center;
 }
 
 /* =========================
@@ -132,7 +367,7 @@
   padding: 24px;
   box-sizing: border-box;
   overflow-y: auto;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .order-container.order-embedded .container {
@@ -152,14 +387,14 @@
 }
 
 .order-container:not(.order-embedded) .container {
-  max-width: 800px;
+  max-width: 860px;
   margin: 0 auto;
   background: #fff;
   padding: 24px;
   padding-top: 80px;
   border-radius: 12px;
   box-sizing: border-box;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .order-container .profile-header {
@@ -185,7 +420,24 @@
   cursor: pointer;
 }
 
-/* Mobile Screens */
+/* =========================
+   Responsive Design
+========================= */
+@media (max-width: 768px) {
+  .pos-order-header {
+    gap: 10px;
+  }
+
+  .pos-items-table {
+    overflow-x: auto;
+  }
+
+  .pos-items-table-header,
+  .pos-item-row {
+    min-width: 380px;
+  }
+}
+
 @media (max-width: 480px) {
   .order-container:not(.order-embedded) .container {
     padding: 16px;
@@ -204,5 +456,53 @@
     height: 18px;
     padding: 0 4px;
     font-size: 11px;
+  }
+
+  .pos-order-collapse .ant-collapse-header {
+    padding: 12px 10px !important;
+  }
+
+  .pos-order-header {
+    gap: 8px;
+    padding-right: 6px;
+  }
+
+  .pos-order-header-left {
+    gap: 10px;
+  }
+
+  .pos-icon-box {
+    width: 36px;
+    height: 36px;
+  }
+
+  .pos-icon-box img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .pos-order-invoice {
+    font-size: 13px;
+  }
+
+  .pos-order-total-price {
+    font-size: 13px;
+  }
+
+  .pos-order-date {
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .pos-status-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+  }
+
+  .pos-cashier-action-box {
+    padding: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
 }

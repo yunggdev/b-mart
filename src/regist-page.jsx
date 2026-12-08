@@ -5,7 +5,7 @@ import "./style/login&regist.css"
 
 function ResigtPage() {
     return (
-        
+
         <div className="regist-container">
             <div className="regist-header">
                 <div className="regist-logo">
@@ -13,10 +13,10 @@ function ResigtPage() {
                 </div>
             </div>
             <div className="regist-content">
-                <Outlet/>
+                <Outlet />
             </div>
         </div>
-        
+
     )
 }
 

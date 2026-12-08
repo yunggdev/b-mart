@@ -33,17 +33,6 @@ function Register() {
 
     try {
       const response = await postRegist(form)
-      // const response = await fetch(
-      //   "http://127.0.0.1:8000/api/register/",
-      //   {
-      //     method: "POST",
-      //     headers: {
-      //       "Content-Type": "application/json",
-      //     },
-      //     body: JSON.stringify(form),
-      //   }
-      // );
-
       const data = await response.data;
 
       if (!response.ok) {
@@ -85,63 +74,95 @@ function Register() {
         </div>
 
         <form className="register-form" onSubmit={handleSubmit}>
-          <div>
-            <label>{t("auth.username")}</label>
-            <input
-              className="input"
-              type="text"
-              name="username"
-              value={form.username}
-              onChange={handleChange}
-            />
+          <div className="field-group">
+            <div className="outlined-input-wrap">
+              <label htmlFor="register-username">{t("auth.username")}</label>
+              <input
+                id="register-username"
+                className="input"
+                type="text"
+                name="username"
+                placeholder=" "
+                value={form.username}
+                onChange={handleChange}
+                autoComplete="username"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+              />
+            </div>
 
             {errors.username && (
-              <p>{errors.username[0]}</p>
+              <p className="field-error">{errors.username[0]}</p>
             )}
           </div>
 
-          <div>
-            <label>Email</label>
-            <input
-              className="input"
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-            />
+          <div className="field-group">
+            <div className="outlined-input-wrap">
+              <label htmlFor="register-email">Email</label>
+              <input
+                id="register-email"
+                className="input"
+                type="email"
+                name="email"
+                placeholder=" "
+                value={form.email}
+                onChange={handleChange}
+                autoComplete="email"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+              />
+            </div>
 
-            {errors.email && (
-              <p>{errors.email[0]}</p>
-            )}
+            {/* {errors.email ? (
+              <p className="field-error">{errors.email[0]}</p>
+            ) : (
+              <span className="field-hint">Contoh: nama@email.com</span>
+            )} */}
           </div>
 
-          <div>
-            <label>{t("auth.password")}</label>
-            <input
-              className="input"
-              type="password"
-              name="password"
-              value={form.password}
-              onChange={handleChange}
-            />
+          <div className="field-group">
+            <div className="outlined-input-wrap">
+              <label htmlFor="register-password">{t("auth.password")}</label>
+              <input
+                id="register-password"
+                className="input"
+                type="password"
+                name="password"
+                placeholder=" "
+                value={form.password}
+                onChange={handleChange}
+                autoComplete="new-password"
+                required
+              />
+            </div>
 
             {errors.password && (
-              <p>{errors.password[0]}</p>
+              <p className="field-error">{errors.password[0]}</p>
             )}
           </div>
 
-          <div>
-            <label>{t("auth.confirmPassword")}</label>
-            <input
-              className="input"
-              type="password"
-              name="password_confirmation"
-              value={form.password_confirmation}
-              onChange={handleChange}
-            />
+          <div className="field-group">
+            <div className="outlined-input-wrap">
+              <label htmlFor="register-password-confirm">{t("auth.confirmPassword")}</label>
+              <input
+                id="register-password-confirm"
+                className="input"
+                type="password"
+                name="password_confirmation"
+                placeholder=" "
+                value={form.password_confirmation}
+                onChange={handleChange}
+                autoComplete="new-password"
+                required
+              />
+            </div>
 
             {errors.password_confirmation && (
-              <p>
+              <p className="field-error">
                 {errors.password_confirmation[0]}
               </p>
             )}

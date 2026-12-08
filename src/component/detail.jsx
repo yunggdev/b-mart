@@ -1,14 +1,16 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRef, useState, useEffect } from "react"
+import Badge from "antd/es/badge/Badge";
 import "../style/detail.css"
 
 import Message from "../assets/messenger.png"
 import Cart from "../assets/cart.png"
 import Arrow from "../assets/arrow.png"
 import { getProduct } from "../utils/api"
+import { isUserLoggedIn } from "../utils/auth";
+import { loadCart } from "../utils/countcart";
 
-import dataItems from "../utils/dataproduct"
 import { animateToCart } from "../utils/addcartanimation"
 
 import imgCat1 from "../assets/img/category1.png"
@@ -18,6 +20,7 @@ export default function ProductDetail() {
 
 
     const [items, setItems] = useState([])
+    const [cartCount, setCartCount] = useState(0);
 
     const { id } = useParams()
     const dataDetail = items.filter((item) => item.id == id)
@@ -25,7 +28,8 @@ export default function ProductDetail() {
         getProduct().then((result) => {
             setItems(result)
         })
-    },[])
+        loadCart(setCartCount)
+    }, [])
 
     const productImageRef = useRef(null);
 
@@ -47,13 +51,35 @@ export default function ProductDetail() {
     const [flyingItem, setFlyingItem] = useState(null);
     // const [cartCount, setCartCount] = useState(0);
 
+    const addTocart = async () => {
+        const loggedIn = await isUserLoggedIn();
+        if (!loggedIn) {
+            navigate("/login/");
+            return;
+        } else {
+            animateToCart({
+                imageElement: productImageRef.current,
+                cartElement: cartRef.current,
+                // onComplete: () =>
+                //     setCartCount((prev) => prev + 1),
+            })
+        }
+    }
+
     return (
         <div className="detail-container">
             <div className="detail-header">
                 <img className="icon" src={Arrow} onClick={back} />
                 <div>
                     <img className="icon" src={Message} alt="" onClick={chat} />
-                    <img className="icon" src={Cart} alt="" ref={cartRef} onClick={cart} />
+                    <Badge
+                        count={cartCount}
+                        overflowCount={99}
+                        className="cart-badge"
+                        offset={[-2, 2]}
+                    >
+                        <img className="icon" src={Cart} ref={cartRef} alt="" onClick={cart} />
+                    </Badge>
                 </div>
             </div>
             <div className="detail-content">
@@ -79,14 +105,7 @@ export default function ProductDetail() {
 
                             <div className="footer-detail">
                                 <button className="add-cart-detail-btn"
-                                    onClick={() =>
-                                        animateToCart({
-                                            imageElement: productImageRef.current,
-                                            cartElement: cartRef.current,
-                                            // onComplete: () =>
-                                            //     setCartCount((prev) => prev + 1),
-                                        }, console.log(productImageRef))
-                                    }
+                                    onClick={addTocart}
                                 >{t("product.addCart")}</button>
                             </div>
                         </div>

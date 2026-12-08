@@ -1,4 +1,4 @@
-import { Input, Empty } from "antd";
+import { Input, Empty, Badge } from "antd";
 import { useTranslation } from "react-i18next";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import "../style/search.css"
@@ -15,7 +15,8 @@ import dataItems from "../utils/dataproduct";
 import MyCard from "../utils/mycard";
 import { animateToCart } from "../utils/addcartanimation";
 
-import { getProduct } from "../utils/api";
+import { getProduct, getCart } from "../utils/api";
+import { loadCart } from "../utils/countcart";
 
 
 
@@ -89,6 +90,7 @@ function Search() {
 
         setSearch(searchParam);
         setCategory(searchCategory);
+        loadCart(setCartCount)
     }, []);
 
     // const { state } = useLocation();
@@ -145,7 +147,14 @@ function Search() {
                 <img className="icon" src={Arrow} alt="" onClick={back} />
                 <Input type="text" placeholder={searchCategory ? getCategoryName(searchCategory) : t("search.searchPlaceholder")} className="search-input" value={search} onChange={(e) => handleSearch(e)} />
                 {/* <img className="icon" src={Search} alt="" /> */}
-                <img className="icon" src={Cart} ref={cartRef} alt="" onClick={cart} />
+                <Badge
+                    count={cartCount}
+                    overflowCount={99}
+                    className="cart-badge"
+                    offset={[-2, 2]}
+                >
+                    <img className="icon" src={Cart} ref={cartRef} alt="" onClick={cart} />
+                </Badge>
             </div>
 
             {searchComponent() === "main" &&

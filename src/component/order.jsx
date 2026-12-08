@@ -1,16 +1,23 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useLocation } from "react-router-dom"
-import { Collapse } from "antd";
+import { useNavigate, useLocation } from "react-router-dom";
+import { Collapse, Empty } from "antd";
+import {
+    ClockCircleOutlined,
+    ShoppingOutlined,
+    CheckCircleOutlined,
+    ExclamationCircleOutlined
+} from "@ant-design/icons";
 import dayjs from "dayjs";
-import "../style/order.css"
+import "../style/order.css";
 
-import invoice from "../assets/invoice.png"
-import Arrow from "../assets/arrow.png"
-import down from "../assets/down.png"
-import up from "../assets/up.png"
+import invoice from "../assets/invoice.png";
+import Arrow from "../assets/arrow.png";
+import down from "../assets/down.png";
+import up from "../assets/up.png";
 
 import { getOrders, getCurrentUser } from "../utils/api";
+import { convertIdr } from "../utils/curency";
 
 function OrderList({ status: propStatus, isEmbedded = false }) {
     const { t } = useTranslation();
@@ -24,7 +31,32 @@ function OrderList({ status: propStatus, isEmbedded = false }) {
         }
     };
 
-    const [openId, setOpenId] = useState(null);
+    // Helper untuk merender pill status badge seperti di Barokah POS
+    const renderStatusBadge = (status) => {
+        switch (status) {
+            case "On Process":
+                return (
+                    <span className="pos-status-badge pos-status-on-process">
+                        <ClockCircleOutlined /> On Process
+                    </span>
+                );
+            case "Need Pick-up":
+                return (
+                    <span className="pos-status-badge pos-status-need-pickup">
+                        <ShoppingOutlined /> Need Pick-up
+                    </span>
+                );
+            case "Done":
+                return (
+                    <span className="pos-status-badge pos-status-done">
+                        <CheckCircleOutlined /> Done
+                    </span>
+                );
+            default:
+                return <span className="pos-status-badge">{status}</span>;
+        }
+    };
+
     const [loading, setLoading] = useState(false);
     const [allOrders, setAllOrders] = useState([]);
     const [dataFilter, setDataFilter] = useState([]);
@@ -38,14 +70,10 @@ function OrderList({ status: propStatus, isEmbedded = false }) {
         filter_order(status, allOrders);
     }, [status]);
 
-    const navigate = useNavigate()
+    const navigate = useNavigate();
     function back() {
-        navigate("/profile/")
+        navigate("/profile/");
     }
-
-    const toggleDropdown = (id) => {
-        setOpenId(openId === id ? null : id);
-    };
 
     // Ambil pesanan online dari API yang sesuai dengan ID user yang sedang login
     const fetchUserOrders = async () => {
@@ -83,14 +111,21 @@ function OrderList({ status: propStatus, isEmbedded = false }) {
                     }))
                     : [];
 
-                const total = order.total || mappedItems.reduce((acc, it) => acc + it.price * it.quantity, 0);
-
+                const subtotal = mappedItems.reduce((acc, it) => acc + it.price * it.quantity, 0);
+                const discount = order.discount
+                const voucher = order.voucher
+                const total = order.total
                 return {
                     id: order.id,
+                    customer: order.customer_id || order.customer,
+                    customer_name: order.customer_name || null,
                     invoice: order.invoice,
                     status: order.status || "On Process",
                     tanggal: tanggal,
                     jam: jam,
+                    subtotal: subtotal,
+                    discount: discount,
+                    voucher: voucher,
                     total: total,
                     items: mappedItems,
                 };
@@ -152,34 +187,121 @@ function OrderList({ status: propStatus, isEmbedded = false }) {
         filter_order(tabActive, allOrders);
     }, [allOrders, tabActive]);
 
-    const items = dataFilter.map((order) => ({
-        key: order.id,
+    // Build collapse items mengikuti struktur Barokah POS
+    const collapseItems = dataFilter.map((order) => {
+        console.log(order)
+        console.log(order)
+        const totalItemsQty = order.items.reduce((acc, it) => acc + (it.quantity || 1), 0);
+        const orderSubtotal = order.subtotal
+        const orderDiscount = order.discount
+        const orderVoucher = order.voucher
+        const orderTotal = order.total
 
-        label: (
-            <div className="order-header">
-                <div className="icon-box">📄</div>
-                <div className="order-info">
-                    <div className="status">{getStatusLabel(order.status)}</div>
-                    <div className="invoice">{t("order.invoiceNo")} {order.invoice}</div>
-                    <div className="date">{order.tanggal} {order.jam}</div>
-                </div>
-
-            </div>
-        ),
-
-        children: (
-            <div className="order-body">
-                {order.items.map((item) => (
-                    <div key={item.id} className="item-row">
-                        <div>{item.nama}</div>
-                        <div>{item.quantity}</div>
+        return {
+            key: order.id,
+            label: (
+                <div className="pos-order-header">
+                    <div className="pos-order-header-left">
+                        <div className="pos-icon-box">
+                            <img src={invoice} alt="invoice" />
+                        </div>
+                        <div className="pos-order-info">
+                            <div className="pos-order-header-top">
+                                <span className="pos-order-invoice">{order.invoice}</span>
+                            </div>
+                            <div className="pos-order-date">
+                                <span>{order.tanggal} • {order.jam}</span>
+                                {renderStatusBadge(order.status)}
+                            </div>
+                        </div>
                     </div>
-                ))}
-            </div>
-        ),
-    }));
+                    <div className="pos-order-header-right">
+                        <div className="pos-order-summary-chip">
+                            <div className="pos-order-item-count">{totalItemsQty} Barang</div>
+                            <div className="pos-order-total-price">{convertIdr(orderTotal)}</div>
+                        </div>
+                    </div>
+                </div>
+            ),
 
-    // Hitung jumlah pesanan per status
+            children: (
+                <div className="pos-order-body">
+                    {/* Items table */}
+                    <div className="pos-items-table">
+                        <div className="pos-items-table-header">
+                            <div>Nama Produk</div>
+                            <div>Harga</div>
+                            <div>Jumlah</div>
+                            <div>Subtotal</div>
+                        </div>
+                        {order.items.map((item, idx) => (
+                            <div key={item.id || idx} className="pos-item-row">
+                                <div className="pos-item-product">
+                                    {item.img && <img src={item.img} alt={item.nama} className="pos-item-img" />}
+                                    <span>{item.nama}</span>
+                                </div>
+                                <div className="pos-item-price">{convertIdr(item.price || 0)}</div>
+                                <div className="pos-item-qty">{item.quantity}x</div>
+                                <div className="pos-item-subtotal">{convertIdr((item.price || 0) * item.quantity)}</div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Total Bar */}
+                    <div className="pos-order-details">
+                        <div className="pos-order-detail">
+                            <span>Subtotal:</span>
+                            <span className="pos-total-amount">{convertIdr(orderSubtotal)}</span>
+                        </div>
+                        <div className="pos-order-detail">
+                            <span>Discount:</span>
+                            <span className="pos-total-amount">- {convertIdr(orderDiscount)}</span>
+                        </div>
+                        <div className="pos-order-detail">
+                            <span>Voucher:</span>
+                            <span className="pos-total-amount">- {convertIdr(orderVoucher)}</span>
+                        </div>
+                        <div className="pos-order-detail">
+                            <span>Total Pembayaran:</span>
+                            <span className="pos-total-amount">{convertIdr(orderTotal)}</span>
+                        </div>
+                    </div>
+
+                    {/* Customer Status Guide Box */}
+                    <div className="pos-cashier-action-box">
+                        <div className="pos-action-guide">
+                            {order.status === "On Process" && (
+                                <>
+                                    <ExclamationCircleOutlined />
+                                    <span>
+                                        Pesanan Anda sedang disiapkan oleh tim gerai B-Mart. Mohon menunggu hingga pesanan siap diambil.
+                                    </span>
+                                </>
+                            )}
+                            {order.status === "Need Pick-up" && (
+                                <>
+                                    <ExclamationCircleOutlined />
+                                    <span>
+                                        Pesanan sudah siap! Silakan tunjukkan nomor invoice <b>{order.invoice}</b> ke kasir saat mengambil pesanan di gerai.
+                                    </span>
+                                </>
+                            )}
+                            {order.status === "Done" && (
+                                <>
+                                    <ExclamationCircleOutlined />
+                                    <span>
+                                        Pesanan telah selesai diambil. Terima kasih telah berbelanja di B-Mart!
+                                    </span>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            ),
+        };
+    });
+
+    // Hitung jumlah pesanan per status untuk badge tabs
     const countOnProcess = allOrders.filter((o) => o.status === "On Process").length;
     const countNeedPickup = allOrders.filter((o) => o.status === "Need Pick-up").length;
     const countDone = allOrders.filter((o) => o.status === "Done").length;
@@ -192,7 +314,6 @@ function OrderList({ status: propStatus, isEmbedded = false }) {
 
     return (
         <div className={`order-container ${isEmbedded ? "order-embedded" : ""}`}>
-
             <div className="container">
                 {!isEmbedded && (
                     <div className="profile-header">
@@ -201,7 +322,7 @@ function OrderList({ status: propStatus, isEmbedded = false }) {
                     </div>
                 )}
 
-                {/* TAB (UI only) */}
+                {/* TAB Navigation with Badges */}
                 <div className="tabs">
                     {tabs.map((tab) => (
                         <div
@@ -218,29 +339,37 @@ function OrderList({ status: propStatus, isEmbedded = false }) {
                     ))}
                 </div>
 
-                {/* COLLAPSE */}
-                <Collapse
-                    items={items}
-                    accordion
-                    ghost
-                    expandIconPlacement="end"
-                    expandIcon={({ isActive }) => (
-
-                        <img
-                            src={isActive ? up : down}
-                            alt="toggle"
-                            style={{
-                                width: "25px",
-                                height: "25px",
-                                objectFit: "contain",
-                            }}
+                {/* Dropdown / Collapse Section */}
+                {dataFilter.length === 0 ? (
+                    <div className="pos-empty-container">
+                        <Empty
+                            description={`Belum ada pesanan dengan status ${getStatusLabel(tabActive)}`}
                         />
-                    )}
-                />
-
+                    </div>
+                ) : (
+                    <Collapse
+                        items={collapseItems}
+                        accordion
+                        ghost
+                        className="pos-order-collapse"
+                        expandIconPlacement="end"
+                        expandIcon={({ isActive }) => (
+                            <img
+                                src={isActive ? up : down}
+                                alt="toggle"
+                                style={{
+                                    width: "22px",
+                                    height: "22px",
+                                    objectFit: "contain",
+                                    transition: "transform 0.2s",
+                                }}
+                            />
+                        )}
+                    />
+                )}
             </div>
         </div>
     );
 }
 
-export default OrderList
+export default OrderList;

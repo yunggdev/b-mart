@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next";
 import { useRef } from "react";
 import imgCat1 from "../assets/img/category1.png";
 import { postCart } from "./api";
+import { isUserLoggedIn } from "../utils/auth";
+
+import { useNavigate } from "react-router-dom";
 
 const MyCard = ({
     item,
@@ -12,41 +15,50 @@ const MyCard = ({
     detail,
     onAddToCart
 }) => {
+    const navigate = useNavigate()
     const { t } = useTranslation();
     const localImgRef = useRef(null);
 
-    const handleAddCart = (e) => {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-
-        const imgEl = localImgRef.current || (imageRefs?.current && imageRefs.current[item.id]);
-
-        if (onAddToCart) {
-            onAddToCart(item, imgEl);
+    const handleAddCart = async (e) => {
+        const loggedIn = await isUserLoggedIn();
+        if (!loggedIn) {
+            navigate("/login/");
             return;
+        } else {
+
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            const imgEl = localImgRef.current || (imageRefs?.current && imageRefs.current[item.id]);
+
+            if (onAddToCart) {
+                onAddToCart(item, imgEl);
+                return;
+            }
+
+            // Fallback jika MyCard digunakan tanpa prop onAddToCart
+            const cartEl = cartRef?.current;
+            if (animateToCart && imgEl && cartEl) {
+                animateToCart({
+                    imageElement: imgEl,
+                    cartElement: cartEl,
+                    onComplete: () => {
+                        postCart({
+                            product_id: item.id,
+                            quantity: 1
+                        }).catch((error) => console.error("Gagal menambahkan ke keranjang:", error));
+                    }
+                });
+            } else {
+                postCart({
+                    product_id: item.id,
+                    quantity: 1
+                }).catch((error) => console.error("Gagal menambahkan ke keranjang:", error));
+            }
         }
 
-        // Fallback jika MyCard digunakan tanpa prop onAddToCart
-        const cartEl = cartRef?.current;
-        if (animateToCart && imgEl && cartEl) {
-            animateToCart({
-                imageElement: imgEl,
-                cartElement: cartEl,
-                onComplete: () => {
-                    postCart({
-                        product_id: item.id,
-                        quantity: 1
-                    }).catch((error) => console.error("Gagal menambahkan ke keranjang:", error));
-                }
-            });
-        } else {
-            postCart({
-                product_id: item.id,
-                quantity: 1
-            }).catch((error) => console.error("Gagal menambahkan ke keranjang:", error));
-        }
     };
 
     return (

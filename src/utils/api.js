@@ -24,7 +24,7 @@ export const deleteCart = async (data_id) => {
 };
 
 export const getProduct = async () => {
-    const items = await axiosInstance.get("/products/",);
+    const items = await axiosInstance.get("/products/", { skipAuth: true });
     return items.data
 }
 

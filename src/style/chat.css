@@ -30,7 +30,8 @@
     gap: 14px;
 
     background: var(--primary-color);
-  }
+    box-shadow: 0 1px rgba(39, 37, 37, 0.5); 
+   }
 
   .chat-profile {
     display: flex;
@@ -87,7 +88,7 @@
 
   .chat-bubble.right {
     align-self: flex-end;
-    background: #8a8a8a;
+    background: var(--primary-color);
     color: #fff;
     border-bottom-right-radius: 4px;
   }

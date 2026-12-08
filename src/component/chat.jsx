@@ -95,12 +95,12 @@ function Chat() {
         }
 
         const dumy = {
-            id: dataRender.length + 1,
+            id: Date.now(),
             side: "right",
             text: message
         }
 
-        setDataRender([...dataRender, dumy])
+        setDataRender(prev => [...prev, dumy])
         setText("")
         inputRef.current?.focus();
     }
@@ -108,13 +108,17 @@ function Chat() {
 
 
     const chatBodyRef = useRef(null)
+
     useEffect(() => {
         const chat = chatBodyRef.current;
 
         if (chat) {
-            chat.scrollTop = chat.scrollHeight;
+            chat.scrollTo({
+                top: chat.scrollHeight,
+                behavior: "smooth"
+            });
         }
-    }, [messages, dataRender])
+    }, [dataRender])
 
 
     const navigate = useNavigate()

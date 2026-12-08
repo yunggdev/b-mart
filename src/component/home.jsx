@@ -5,7 +5,9 @@ import { Input, Carousel, Card, Button, Modal, Badge } from "antd";
 
 import MyCard from "../utils/mycard";
 import { animateToCart } from "../utils/addcartanimation";
-import { getProduct, getCart, postCart } from "../utils/api";
+import { getProduct, postCart } from "../utils/api";
+import { isUserLoggedIn } from "../utils/auth";
+import { loadCart } from "../utils/countcart";
 
 import Send from "../assets/send.png";
 import Message from "../assets/messenger.png";
@@ -87,58 +89,77 @@ function Home() {
         }
     };
 
-    const cart = () => navigate("cart/");
-    const profile = () => navigate("profile/");
-    const chat = () => navigate("chat/");
-    const detail = (id) => navigate(`detail/${id}`);
 
-    const loadCart = async () => {
-        try {
-            const result = await getCart();
-            const cartItems = result?.data || [];
-            const total = cartItems.reduce(
-                (sum, item) => sum + (Number(item.quantity) || 1),
-                0
-            );
-            setCartCount(total);
-            return cartItems;
-        } catch (error) {
-            console.error("Gagal mengambil cart:", error);
+
+    const cart = async () => {
+        const loggedIn = await isUserLoggedIn();
+        if (!loggedIn) {
+            navigate("/login/");
+            return;
         }
+        navigate("/cart/");
     };
 
-    const handleAddToCart = (item, imageElement) => {
-        const cartEl =
-            cartRef.current ||
-            document.querySelector(".nav-icon .ant-badge .icon");
+    const profile = async () => {
+        const loggedIn = await isUserLoggedIn();
+        if (!loggedIn) {
+            navigate("/login/");
+            return;
+        }
+        navigate("/profile/");
+    };
 
-        const imgEl =
-            imageElement || (imageRefs.current && imageRefs.current[item.id]);
+    const chat = async () => {
+        const loggedIn = await isUserLoggedIn();
+        if (!loggedIn) {
+            navigate("/login/");
+            return;
+        }
+        navigate("/chat/");
+    };
 
-        const postPromise = postCart({
-            product_id: item.id,
-            quantity: 1,
-        });
+    const detail = (id) => navigate(`detail/${id}`);
 
-        if (imgEl && cartEl && animateToCart) {
-            animateToCart({
-                imageElement: imgEl,
-                cartElement: cartEl,
-                onComplete: async () => {
-                    setCartCount((prev) => prev + 1);
-                    try {
-                        await postPromise;
-                        await loadCart();
-                    } catch (error) {
-                        console.error("Gagal memperbarui cart:", error);
-                        await loadCart();
-                    }
-                },
-            });
+
+
+    const handleAddToCart = async (item, imageElement) => {
+        const loggedIn = await isUserLoggedIn();
+        if (!loggedIn) {
+            navigate("/login/");
+            return;
         } else {
-            postPromise
-                .then(() => loadCart())
-                .catch((error) => console.error("Gagal memperbarui cart:", error));
+            const cartEl =
+                cartRef.current ||
+                document.querySelector(".nav-icon .ant-badge .icon");
+
+            const imgEl =
+                imageElement || (imageRefs.current && imageRefs.current[item.id]);
+
+            const postPromise = postCart({
+                product_id: item.id,
+                quantity: 1,
+            });
+
+            if (imgEl && cartEl && animateToCart) {
+                animateToCart({
+                    imageElement: imgEl,
+                    cartElement: cartEl,
+                    onComplete: async () => {
+                        setCartCount((prev) => prev + 1);
+                        try {
+                            await postPromise;
+                            await loadCart();
+                        } catch (error) {
+                            console.error("Gagal memperbarui cart:", error);
+                            await loadCart();
+                        }
+                    },
+                });
+            } else {
+                postPromise
+                    .then(() => loadCart())
+                    .catch((error) => console.error("Gagal memperbarui cart:", error));
+            }
         }
     };
 
@@ -147,7 +168,7 @@ function Home() {
             .then((result) => setItems(result || []))
             .catch((error) => console.error("Gagal mengambil produk:", error));
 
-        loadCart();
+        loadCart(setCartCount);
 
         const handleScroll = () => {
             setIsSticky(window.scrollY > 40);
@@ -185,7 +206,14 @@ function Home() {
         return groups;
     }, {});
 
-    const showModal = () => setOpen(true);
+    const showModal = async () => {
+        const loggedIn = await isUserLoggedIn();
+        if (!loggedIn) {
+            navigate("/login/");
+            return;
+        }
+        setOpen(true);
+    };
 
     const handleSend = () => {
         const messageText = text.trim();

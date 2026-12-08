@@ -107,25 +107,42 @@ function Login() {
           onSubmit={handleSubmit}
         >
 
-          <input
-            className="input"
-            type="text"
-            name="username"
-            placeholder={t("auth.enterUsername")}
-            value={form.username}
-            onChange={handleChange}
-            required
-          />
+          <div className="field-group">
+            <div className="outlined-input-wrap">
+              <label htmlFor="login-username">{t("auth.username")}</label>
+              <input
+                id="login-username"
+                className="input"
+                type="text"
+                name="username"
+                placeholder=" "
+                value={form.username}
+                onChange={handleChange}
+                autoComplete="username"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+              />
+            </div>
+          </div>
 
-          <input
-            className="input"
-            type="password"
-            name="password"
-            placeholder={t("auth.enterPassword")}
-            value={form.password}
-            onChange={handleChange}
-            required
-          />
+          <div className="field-group">
+            <div className="outlined-input-wrap">
+              <label htmlFor="login-password">{t("auth.password")}</label>
+              <input
+                id="login-password"
+                className="input"
+                type="password"
+                name="password"
+                placeholder=" "
+                value={form.password}
+                onChange={handleChange}
+                autoComplete="current-password"
+                required
+              />
+            </div>
+          </div>
 
           <button
             type="submit"
