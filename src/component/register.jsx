@@ -1,6 +1,8 @@
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import { Modal } from "antd";
+import { CheckCircleFilled } from "@ant-design/icons";
 import { postRegist } from "../utils/api";
 
 
@@ -17,6 +19,16 @@ function Register() {
 
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState("");
+  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
+  const modalTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (modalTimeoutRef.current) {
+        clearTimeout(modalTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleChange = (e) => {
     setForm({
@@ -25,22 +37,24 @@ function Register() {
     });
   };
 
+
   const handleSubmit = async (e) => {
+
+
     e.preventDefault();
 
     setErrors({});
     setSuccess("");
 
     try {
-      const response = await postRegist(form)
-      const data = await response.data;
+      const response = await postRegist(form);
+      console.log(response)
+      const data = response.data;
 
-      if (!response.ok) {
+      if (response.status !== 201) {
         setErrors(data);
         return;
       }
-
-      setSuccess(t("auth.regSuccess"));
 
       setForm({
         username: "",
@@ -49,14 +63,35 @@ function Register() {
         password_confirmation: "",
       });
 
-    } catch (error) {
-      console.error(error);
 
-      setErrors({
-        general: t("auth.serverError"),
-      });
+      setIsSuccessModalOpen(true);
+
+      if (modalTimeoutRef.current) {
+        clearTimeout(modalTimeoutRef.current);
+      }
+
+      modalTimeoutRef.current = setTimeout(() => {
+        setIsSuccessModalOpen(false);
+        navigate("/login");
+      }, 800);
+
+
+
+    } catch (error) {
+      console.log("Error response:", error.response?.data);
+
+      const data = error.response?.data;
+
+      if (data) {
+        setErrors(data);
+      } else {
+        setErrors({
+          general: t("auth.serverError"),
+        });
+      }
     }
-  }
+  };
+
 
   return (
     <div className="register-container">
@@ -67,7 +102,6 @@ function Register() {
           {success && (
             <p>{success}</p>
           )}
-
           {errors.general && (
             <p>{errors.general}</p>
           )}
@@ -174,6 +208,30 @@ function Register() {
           {t("auth.alreadyHaveAccount")} <Link to="/login/">{t("auth.login")}</Link>
         </p>
       </div>
+
+      <Modal
+        open={isSuccessModalOpen}
+        closable={false}
+        footer={null}
+        mask={false}
+        centered={false}
+        width={400}
+        style={{ top: 0, paddingBottom: 0, margin: 0 }}
+        className="regist-success-modal"
+        wrapClassName="regist-success-modal-wrap"
+        transitionName="regist-top-slide"
+        getContainer={false}
+        maskTransitionName=""
+        onCancel={() => setIsSuccessModalOpen(false)}
+      >
+        <div className="regist-success-modal-body">
+          <CheckCircleFilled className="regist-success-modal-icon" />
+          <div className="regist-success-modal-text">
+            <h4>Registrasi Berhasil!</h4>
+            <p>Akun Anda berhasil dibuat. Silakan login.</p>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

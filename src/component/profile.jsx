@@ -82,7 +82,7 @@ function Profile() {
         localStorage.removeItem("user_id");
         localStorage.removeItem("username");
         localStorage.removeItem("online_orders");
-        navigate("/login");
+        navigate("/");
     };
 
 
@@ -253,7 +253,7 @@ function Profile() {
 
                                                 <div className="info-row">
                                                     <label>{t("profile.birthDate")}</label>
-                                                    <span>07 Mei 2003</span>
+                                                    <span>07 Mei 1945</span>
                                                 </div>
 
                                                 <div className="info-row">
@@ -262,7 +262,7 @@ function Profile() {
                                                 </div>
                                                 <div className="info-row">
                                                     <label>{t("profile.email")}</label>
-                                                    <span> suryaadevs17@gmail.com</span>
+                                                    <span> manusia@gmail.com</span>
                                                 </div>
 
                                                 <div className="info-row">
