@@ -1,12 +1,8 @@
 import axios from "axios";
 
 const axiosInstance = axios.create({
-  baseURL: 'http://127.0.0.1:8000/api',
+  baseURL: import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api",
   timeout: 10000,
-  // headers: {
-  //   "Content-Type": "application/json",
-  // }
-  // ini ganggu ke upload dan create excel di bagian conten type
 });
 axiosInstance.interceptors.request.use(
   (config) => {
